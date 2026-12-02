@@ -6,16 +6,19 @@
 <title>แอปNEW</title>
 <style>
   /* ===== ตั้งค่าที่แก้เองได้ ===== */
-  :root { --gold: #e7c79a; --glass: rgba(255,255,255,.16); --line: rgba(255,255,255,.38); }
+  :root { --gold: #e7c79a; --glass: rgba(25,16,10,.42); --line: rgba(255,255,255,.38); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
   body { font-family: "Noto Sans Thai", "Sarabun", "Roboto", sans-serif; color: #fff; }
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
-  #bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #bg { position: absolute; inset: 0; overflow: hidden; background: #2a221c; }
+  .sl { position: absolute; inset: -2%; background: center/cover no-repeat; opacity: 0; transition: opacity 2.5s ease; will-change: transform, opacity; }
+  .sl.show { opacity: 1; animation: kb 16s ease-in-out forwards; }
+  @keyframes kb { from { transform: scale(1.02) translate(0,0); } to { transform: scale(1.12) translate(var(--dx), var(--dy)); } }
   #shade { position: absolute; inset: 0;
     background:
-      linear-gradient(to bottom, rgba(6,14,30,.30) 0%, rgba(6,14,30,.18) 50%, rgba(6,14,30,.55) 72%, rgba(6,14,30,.85) 100%),
-      linear-gradient(to right, rgba(6,14,30,.45) 0%, rgba(6,14,30,0) 38%); }
+      linear-gradient(to bottom, rgba(18,12,8,.52) 0%, rgba(18,12,8,.22) 45%, rgba(18,12,8,.50) 70%, rgba(18,12,8,.86) 100%),
+      linear-gradient(to right, rgba(18,12,8,.40) 0%, rgba(18,12,8,0) 40%); }
   .ts { text-shadow: 0 3px 12px rgba(0,8,25,.6); }
   .glass { background: var(--glass); border: 2px solid var(--line); border-radius: 22px;
            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
@@ -106,7 +109,7 @@
   /* More apps */
   #folderBack { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; }
   #folder { position: absolute; left: 360px; top: 230px; width: 1200px; min-height: 560px; border-radius: 36px; padding: 40px 60px;
-            background: linear-gradient(rgba(28,48,78,.96), rgba(8,16,32,.96)); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+            background: linear-gradient(rgba(70,52,40,.96), rgba(28,20,14,.96)); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
   #folder h2 { font: 600 42px Roboto, sans-serif; margin-bottom: 30px; }
   #folderGrid { display: grid; grid-template-columns: repeat(6, 150px); gap: 40px 34px; justify-content: start; padding: 14px; }
   #folderGrid .app { width: 150px; } #folderGrid .app .ic { width: 130px; height: 130px; margin: 0 auto; }
@@ -116,7 +119,8 @@
 </head>
 <body>
 <div id="stage">
-  <video id="bg" src="bg.mp4" poster="poster.jpg" autoplay muted loop playsinline></video>
+  <div id="bg"><div class="sl"></div><div class="sl"></div></div>
+  <canvas id="fx" width="1920" height="1080" style="position:absolute;inset:0;pointer-events:none"></canvas>
   <div id="shade"></div>
   <div id="birds"></div>
 
@@ -514,6 +518,38 @@ function makePigeon(delay) {
 }
 /* pigeons off for the night theme: makePigeon(1500); */
 
+
+/* ---------- dog photo slideshow + floating hearts ---------- */
+var SLIDES = ["dog1.jpg", "dog2.jpg", "dog3.jpg", "dog4.jpg", "dog5.jpg", "dog6.jpg", "dog7.jpg"];
+var SLIDE_SECONDS = 14;
+(function () {
+  var els = document.querySelectorAll("#bg .sl"), cur = 0, i = Math.floor(Math.random() * SLIDES.length);
+  function next() {
+    var el = els[cur]; cur = 1 - cur; var old = els[cur];
+    el.style.backgroundImage = "url('" + SLIDES[i] + "')";
+    el.style.setProperty("--dx", (Math.random() * 4 - 2) + "%"); el.style.setProperty("--dy", (Math.random() * 3 - 1.5) + "%");
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    old.classList.remove("show");
+    i = (i + 1) % SLIDES.length;
+  }
+  next(); setInterval(next, SLIDE_SECONDS * 1000);
+  var c = document.getElementById("fx").getContext("2d"), parts = [], t0 = performance.now(), last = 0;
+  for (var k = 0; k < 22; k++) parts.push({ x: Math.random() * 1920, y: Math.random() * 1080, s: 8 + Math.random() * 16, v: 12 + Math.random() * 22, ph: Math.random() * 6.3, heart: k % 3 !== 0 });
+  function heart(x, y, s) { c.beginPath(); c.moveTo(x, y + s * .3); c.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); c.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s); c.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3); c.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); c.fill(); }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (now - last < 40) return; var dt = (now - last) / 1000; last = now; var t = (now - t0) / 1000;
+    c.clearRect(0, 0, 1920, 1080);
+    parts.forEach(function (p) {
+      p.y -= p.v * Math.min(dt, .1); if (p.y < -30) { p.y = 1110; p.x = Math.random() * 1920; }
+      var x = p.x + Math.sin(t * .8 + p.ph) * 18, a = .25 + .35 * Math.abs(Math.sin(t * .6 + p.ph));
+      if (p.heart) { c.fillStyle = "rgba(255,150,180," + a + ")"; heart(x, p.y, p.s); }
+      else { c.fillStyle = "rgba(255,240,200," + a + ")"; c.beginPath(); c.arc(x, p.y, p.s * .22, 0, 6.3); c.fill(); }
+    });
+  }
+  requestAnimationFrame(frame);
+})();
+
 /* ---------- start / refresh ---------- */
 function refreshAll() {
   loadApps(); loadWatchNext(); loadStats();
@@ -524,9 +560,9 @@ function refreshAll() {
 }
 window.onAppResume = function () {
   refreshAll();
-  var v = document.getElementById("bg"); if (v.paused) v.play().catch(function () {});
+
 };
-window.onAppPause = function () { document.getElementById("bg").pause(); };
+window.onAppPause = function () {};
 refreshAll();
 setFocus(document.querySelector("#apps .app"));
 loadWeather();
