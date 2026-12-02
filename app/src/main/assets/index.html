@@ -12,16 +12,12 @@
   body { font-family: "Noto Sans Thai", "Sarabun", "Roboto", sans-serif; color: #fff; }
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
   #bg { position: absolute; inset: 0; overflow: hidden; background: #2a221c; }
-  .sl { position: absolute; inset: 0; opacity: 0; transition: opacity 2.2s ease; }
-  .sl .bk { position: absolute; inset: -3%; background: center/cover no-repeat; }
-  .sl .ph { position: absolute; left: 50%; top: 40px; height: 840px; max-width: 1000px; transform: translateX(-50%); }
-  .sl .ph img { height: 100%; width: auto; max-width: 1000px; object-fit: contain; border-radius: 26px;
-                box-shadow: 0 24px 60px rgba(0,0,0,.55); border: 3px solid rgba(255,255,255,.55); display: block; }
-  .sl.show { opacity: 1; } .sl.show .ph { animation: kb 16s ease-in-out forwards; }
-  @keyframes kb { from { transform: translateX(-50%) scale(.98); } to { transform: translateX(-50%) scale(1.03); } }
+  .sl { position: absolute; inset: -2%; background: center/cover no-repeat; opacity: 0; transition: opacity 2.2s ease; will-change: transform, opacity; }
+  .sl.show { opacity: 1; animation: kb 16s ease-in-out forwards; }
+  @keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.08); } }
   #shade { position: absolute; inset: 0;
     background:
-      linear-gradient(to bottom, rgba(18,12,8,.25) 0%, rgba(18,12,8,0) 45%, rgba(18,12,8,.25) 75%, rgba(18,12,8,.75) 100%),
+      linear-gradient(to bottom, rgba(18,12,8,.40) 0%, rgba(18,12,8,.10) 45%, rgba(18,12,8,.35) 72%, rgba(18,12,8,.80) 100%),
       linear-gradient(to right, rgba(18,12,8,.40) 0%, rgba(18,12,8,0) 40%); }
   .ts { text-shadow: 0 3px 12px rgba(0,8,25,.6); }
   .glass { background: var(--glass); border: 2px solid var(--line); border-radius: 22px;
@@ -123,7 +119,7 @@
 </head>
 <body>
 <div id="stage">
-  <div id="bg"><div class="sl"><div class="bk"></div><div class="ph"><img alt=""></div></div><div class="sl"><div class="bk"></div><div class="ph"><img alt=""></div></div></div>
+  <div id="bg"><div class="sl"></div><div class="sl"></div></div>
   <canvas id="fx" width="1920" height="1080" style="position:absolute;inset:0;pointer-events:none"></canvas>
   <div id="shade"></div>
   <div id="birds"></div>
@@ -530,8 +526,7 @@ var SLIDE_SECONDS = 14;
   var els = document.querySelectorAll("#bg .sl"), cur = 0, i = Math.floor(Math.random() * SLIDES.length);
   function next() {
     var el = els[cur]; cur = 1 - cur; var old = els[cur];
-    el.querySelector(".bk").style.backgroundImage = "url('b" + SLIDES[i] + ".jpg')";
-    el.querySelector("img").src = "p" + SLIDES[i] + ".jpg";
+    el.style.backgroundImage = "url('f" + SLIDES[i] + ".jpg')";
     el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
     old.classList.remove("show");
     i = (i + 1) % SLIDES.length;
